@@ -4,13 +4,12 @@ import EstadoServicio from '../components/dashboard/EstadoServicio.astro';
 import ConocimientoCapturado from '../components/dashboard/ConocimientoCapturado.astro';
 import BaseConocimiento from '../components/dashboard/BaseConocimiento.astro';
 import RiesgoDominio from '../components/dashboard/RiesgoDominio.astro';
-import CalidadRespuestas from '../components/dashboard/CalidadRespuestas.astro';
 import SubgrafoViewer from '../components/dashboard/SubgrafoViewer.astro';
 import OkrEjemplo from '../components/dashboard/OkrEjemplo.astro';
 ---
 <Layout
   title="Dashboard de indicadores · ARQEN"
-  description="Indicadores KPI/OKR/Balanced Scorecard de ARQEN: conocimiento capturado, base de conocimiento, riesgo de lagunas glaciares y calidad de respuestas, cada uno con su fuente y fecha de corte."
+  description="Indicadores KPI/OKR/Balanced Scorecard de ARQEN: conocimiento capturado, base de conocimiento, riesgo de lagunas glaciares y subgrafo de conocimiento, cada uno con su fuente y fecha de corte."
 >
   <section id="dashboard" data-contexto="Dashboard" class="relative w-full py-12 sm:py-14">
     <div class="mx-auto w-full max-w-[1400px] px-4 sm:px-8 lg:px-12">
@@ -48,17 +47,6 @@ import OkrEjemplo from '../components/dashboard/OkrEjemplo.astro';
       <p class="seccion-sub">Dos universos distintos, mostrados por separado a propósito.</p>
       <div class="mt-5">
         <RiesgoDominio />
-      </div>
-    </div>
-  </section>
-
-  <section class="w-full pb-10">
-    <div class="mx-auto w-full max-w-[1400px] px-4 sm:px-8 lg:px-12">
-      <span class="sobretitulo">Procesos internos</span>
-      <h2 class="seccion-titulo mt-2">Calidad de respuestas</h2>
-      <p class="seccion-sub">Evaluación RAGAS sobre el banco de 30 preguntas, en vivo desde el backend.</p>
-      <div class="mt-5">
-        <CalidadRespuestas />
       </div>
     </div>
   </section>
