@@ -38,9 +38,16 @@
     const marca = { nombre: String(d.nombre), tipo: 'laguna' as const, lat: d.lat, lng: d.lng, alt: d.alt || 4500 };
     if (!escena) {
       if (estado) { estado.textContent = 'Cargando relieve…'; estado.hidden = false; }
-      const { iniciarEscena3D } = await import('../scripts/hero3d');
-      escena = await iniciarEscena3D(escenaEl, marcasEl, [marca], () => { if (estado) estado.hidden = true; });
-      if (!escena) { if (estado) estado.textContent = 'No se pudo cargar el 3D (revisa tu conexión o el token de Cesium).'; return; }
+      const fallo = (m: string) => { if (estado) { estado.textContent = m; estado.hidden = false; } };
+      const lento = setTimeout(() => fallo('El relieve tarda en cargar: revisa el token de Cesium (PUBLIC_CESIUM_TOKEN) y tu conexión.'), 15000);
+      try {
+        const { iniciarEscena3D } = await import('../scripts/hero3d');
+        escena = await iniciarEscena3D(escenaEl, marcasEl, [marca], () => { clearTimeout(lento); if (estado) estado.hidden = true; });
+      } catch (err) {
+        console.error('[visor3d]', err);
+        escena = null;
+      }
+      if (!escena) { clearTimeout(lento); fallo('No se pudo cargar el 3D: falta o es inválido el token de Cesium (PUBLIC_CESIUM_TOKEN) o tu navegador no tiene WebGL.'); return; }
       escena.volarA(parada, 0);
     } else {
       escena.ponerMarcas([marca]);
