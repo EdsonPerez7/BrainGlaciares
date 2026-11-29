@@ -877,6 +877,10 @@ import { SITE_CONFIG } from '../config/site.config';
     document.getElementById('btn-preguntar-mayu')?.addEventListener('click', () => window.ARQEN?.abrirAsistente(ctxLaguna()));
     document.getElementById('btn-generar-informe')?.addEventListener('click', () => window.ARQEN?.informeLaguna(currentLaguna.id));
     document.getElementById('btn-ver-3d-ficha')?.addEventListener('click', () => {
+      if (!Number.isFinite(currentLaguna.lat) || !Number.isFinite(currentLaguna.lng)) {
+        alert('Esta laguna aún no tiene coordenadas registradas, por eso no se puede mostrar en 3D.');
+        return;
+      }
       window.dispatchEvent(new CustomEvent('arqen:ver3d', { detail: { nombre: currentLaguna.nombre, lat: currentLaguna.lat, lng: currentLaguna.lng, alt: currentLaguna.altitud_msnm } }));
     });
 

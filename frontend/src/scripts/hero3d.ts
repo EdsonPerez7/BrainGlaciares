@@ -12,6 +12,8 @@ export type FaseLuz = 'dia' | 'hora-azul' | 'noche';
 
 export interface Escena3D {
   volarA(p: ParadaRecorrido, segundos?: number): void;
+  /** Reemplaza las marcas visibles (p. ej. solo la laguna que se está mirando) */
+  ponerMarcas(marcas: MarcaMapa[]): void;
   /** Alturas reales del terreno a lo largo de una ruta (para el perfil de caída) */
   perfilTerreno(ruta: { lat: number; lng: number }[], muestras: number): Promise<number[] | null>;
   alInteractuar(cb: () => void): void;
@@ -104,17 +106,24 @@ export async function iniciarEscena3D(
   }
 
   // ---------- Marcas HTML de cristal sobre el relieve ----------
-  const posiciones = marcas.map((m) => Cesium.Cartesian3.fromDegrees(m.lng, m.lat, m.alt + 40));
-  const elementos = marcas.map((m) => {
-    const el = document.createElement('div');
-    el.className = `arqen-marca arqen-marca-${m.tipo}`;
-    el.innerHTML = `<i></i><b></b>${m.riesgo || m.dato ? '<span></span>' : ''}`;
-    (el.querySelector('b') as HTMLElement).textContent = m.nombre;
-    const extra = el.querySelector('span');
-    if (extra) extra.textContent = m.riesgo ? `Riesgo ${m.riesgo.toLowerCase()}` : (m.dato || '');
-    capaMarcas.appendChild(el);
-    return el;
-  });
+  let posiciones: InstanceType<typeof Cesium.Cartesian3>[] = [];
+  let elementos: HTMLElement[] = [];
+  function ponerMarcas(nuevas: MarcaMapa[]) {
+    elementos.forEach((e) => e.remove());
+    posiciones = nuevas.map((m) => Cesium.Cartesian3.fromDegrees(m.lng, m.lat, m.alt + 40));
+    elementos = nuevas.map((m) => {
+      const el = document.createElement('div');
+      el.className = `arqen-marca arqen-marca-${m.tipo}`;
+      el.innerHTML = `<i></i><b></b>${m.riesgo || m.dato ? '<span></span>' : ''}`;
+      (el.querySelector('b') as HTMLElement).textContent = m.nombre;
+      const extra = el.querySelector('span');
+      if (extra) extra.textContent = m.riesgo ? `Riesgo ${m.riesgo.toLowerCase()}` : (m.dato || '');
+      capaMarcas.appendChild(el);
+      return el;
+    });
+    scene.requestRender();
+  }
+  ponerMarcas(marcas);
 
   const escratch = new Cesium.Cartesian2();
   function actualizarMarcas() {
@@ -160,6 +169,7 @@ export async function iniciarEscena3D(
       });
       scene.requestRender();
     },
+    ponerMarcas,
     alInteractuar(cb) { callbacks.push(cb); },
     async perfilTerreno(ruta, muestras) {
       try {

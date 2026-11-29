@@ -18,7 +18,6 @@
 </dialog>
 
 <script>
-  import { MARCAS } from '../config/recorrido.data';
   import type { Escena3D } from '../scripts/hero3d';
 
   const dlg = document.getElementById('visor-3d') as HTMLDialogElement | null;
@@ -31,18 +30,20 @@
 
   window.addEventListener('arqen:ver3d', async (e) => {
     const d = (e as CustomEvent).detail || {};
-    if (!dlg || !escenaEl || !marcasEl || !Number.isFinite(d.lat)) return;
+    if (!dlg || !escenaEl || !marcasEl || !Number.isFinite(d.lat) || !Number.isFinite(d.lng)) return;
     const t = document.getElementById('visor-3d-titulo');
     if (t) t.textContent = String(d.nombre).startsWith('Laguna') ? d.nombre : `Laguna ${d.nombre}`;
     dlg.showModal();
     const parada = { id: '', titulo: '', mensaje: '', lat: d.lat, lng: d.lng, alt: d.alt || 4500, rumbo: 40, inclinacion: -22, distancia: 9000 };
+    const marca = { nombre: String(d.nombre), tipo: 'laguna' as const, lat: d.lat, lng: d.lng, alt: d.alt || 4500 };
     if (!escena) {
       if (estado) { estado.textContent = 'Cargando relieve…'; estado.hidden = false; }
       const { iniciarEscena3D } = await import('../scripts/hero3d');
-      escena = await iniciarEscena3D(escenaEl, marcasEl, [...MARCAS, { nombre: String(d.nombre), tipo: 'laguna', lat: d.lat, lng: d.lng, alt: d.alt || 4500 }], () => { if (estado) estado.hidden = true; });
+      escena = await iniciarEscena3D(escenaEl, marcasEl, [marca], () => { if (estado) estado.hidden = true; });
       if (!escena) { if (estado) estado.textContent = 'No se pudo cargar el 3D (revisa tu conexión o el token de Cesium).'; return; }
       escena.volarA(parada, 0);
     } else {
+      escena.ponerMarcas([marca]);
       escena.volarA(parada, 3);
     }
   });
